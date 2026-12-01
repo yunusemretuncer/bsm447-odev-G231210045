@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, Text, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
+import { son24Saatte } from '../utils/tarih';
 
 const API_URL = 'https://api.orhanaydogdu.com.tr/deprem/kandilli/live?limit=100';
 
@@ -12,7 +13,12 @@ export default function ListScreen({ navigation }) {
       try {
         const res = await fetch(API_URL);
         const json = await res.json();
-        setDepremler(json.result);
+        const filtreli = json.result.filter((d) => son24Saatte(d.date_time));
+        setDepremler(filtreli);
+
+        // geçici kontrol, sonra silinecek
+        console.log('Gelen:', json.result.length, 'Son 24 saat:', filtreli.length);
+        console.log('En eski gelen kayıt:', json.result[json.result.length - 1]?.date_time);
       } catch (err) {
         console.log('Hata:', err);
       } finally {
