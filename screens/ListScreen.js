@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
-import { son24Saatte } from '../utils/tarih';
+import { son24Saatte, kacZamanOnce } from '../utils/tarih';
+import { buyuklukRengi } from '../utils/renk';
 import { normalize } from '../utils/metin';
 
 const API_URL = 'https://api.orhanaydogdu.com.tr/deprem/kandilli/live?limit=100';
@@ -51,16 +52,18 @@ export default function ListScreen({ navigation }) {
         keyExtractor={(item) => item.earthquake_id}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
-          <Pressable
+        <Pressable
             style={styles.row}
             onPress={() => navigation.navigate('Detay', { deprem: item })}
           >
-            <Text style={styles.mag}>{item.mag.toFixed(1)}</Text>
+            <View style={[styles.badge, { backgroundColor: buyuklukRengi(item.mag) }]}>
+              <Text style={styles.mag}>{item.mag.toFixed(1)}</Text>
+            </View>
             <View style={styles.info}>
               <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.date}>{item.date_time}</Text>
+              <Text style={styles.date}>{kacZamanOnce(item.date_time)}</Text>
             </View>
-          </Pressable>
+        </Pressable>
         )}
       />
     </View>
@@ -75,7 +78,8 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#ccc', borderRadius: 8, backgroundColor: '#fff',
   },
   row: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 12, backgroundColor: '#fff' },
-  mag: { fontSize: 22, fontWeight: 'bold', width: 48, textAlign: 'center' },
+  badge: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  mag: { fontSize: 18, fontWeight: 'bold', color: '#fff' },
   info: { flex: 1 },
   title: { fontSize: 15, fontWeight: '600' },
   date: { fontSize: 12, color: 'gray', marginTop: 2 },
