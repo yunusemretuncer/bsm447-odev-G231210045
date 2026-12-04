@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TextInput, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
-import { son24Saatte, kacZamanOnce } from '../utils/tarih';
-import { buyuklukRengi } from '../utils/renk';
+import { son24Saatte } from '../utils/tarih';
+import DepremSatiri from '../components/DepremSatiri';
 import { normalize } from '../utils/metin';
 
 const API_URL = 'https://api.orhanaydogdu.com.tr/deprem/kandilli/live?limit=100';
@@ -52,18 +52,10 @@ export default function ListScreen({ navigation }) {
         keyExtractor={(item) => item.earthquake_id}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
-        <Pressable
-            style={styles.row}
+          <DepremSatiri
+            deprem={item}
             onPress={() => navigation.navigate('Detay', { deprem: item })}
-          >
-            <View style={[styles.badge, { backgroundColor: buyuklukRengi(item.mag) }]}>
-              <Text style={styles.mag}>{item.mag.toFixed(1)}</Text>
-            </View>
-            <View style={styles.info}>
-              <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.date}>{kacZamanOnce(item.date_time)}</Text>
-            </View>
-        </Pressable>
+          />
         )}
       />
     </View>

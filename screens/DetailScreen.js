@@ -1,7 +1,8 @@
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { kacZamanOnce } from '../utils/tarih';
 import { buyuklukRengi } from '../utils/renk';
-
+import { kayitliMi, kaydet, cikar } from '../utils/kayit';
 // Etiket solda, değer sağda: tekrar eden satır yapısı için küçük bir bileşen
 function Satir({ etiket, deger }) {
   return (
@@ -19,7 +20,25 @@ export default function DetailScreen({ route }) {
   const [boylam, enlem] = deprem.geojson?.coordinates ?? [];
   const enYakinSehir = deprem.location_properties?.closestCity?.name ?? 'Bilinmiyor';
 
+  const [kayitli, setKayitli] = useState(false);
+
+  // Ekran açılınca bu deprem daha önce kaydedilmiş mi diye bak
+  useEffect(() => {
+    kayitliMi(deprem.earthquake_id).then(setKayitli);
+  }, [deprem.earthquake_id]);
+
+  const degistir = async () => {
+    if (kayitli) {
+      await cikar(deprem.earthquake_id);
+      setKayitli(false);
+    } else {
+      await kaydet(deprem);
+      setKayitli(true);
+    }
+  };
+
   return (
+    
     <ScrollView contentContainerStyle={styles.container}>
       <View style={[styles.badge, { backgroundColor: buyuklukRengi(deprem.mag) }]}>
         <Text style={styles.mag}>{deprem.mag.toFixed(1)}</Text>
@@ -35,6 +54,14 @@ export default function DetailScreen({ route }) {
         <Satir etiket="Enlem" deger={enlem != null ? enlem.toFixed(4) : '-'} />
         <Satir etiket="Boylam" deger={boylam != null ? boylam.toFixed(4) : '-'} />
       </View>
+      <Pressable
+        style={[styles.buton, kayitli && styles.butonKayitli]}
+        onPress={degistir}
+      >
+        <Text style={styles.butonYazi}>
+          {kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -52,4 +79,7 @@ const styles = StyleSheet.create({
   },
   etiket: { color: 'gray' },
   deger: { fontWeight: '600', flexShrink: 1, textAlign: 'right' },
+  buton: { alignSelf: 'stretch', backgroundColor: '#1976d2', padding: 14, borderRadius: 10, alignItems: 'center', marginTop: 16 },
+  butonKayitli: { backgroundColor: '#757575' },
+  butonYazi: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
 });
