@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { kacZamanOnce } from '../utils/tarih';
 import { buyuklukRengi } from '../utils/renk';
 import { kayitliMi, kaydet, cikar } from '../utils/kayit';
+import { cikarmaOnayi } from '../utils/onay';
 // Etiket solda, değer sağda: tekrar eden satır yapısı için küçük bir bileşen
 function Satir({ etiket, deger }) {
   return (
@@ -29,8 +30,10 @@ export default function DetailScreen({ route }) {
 
   const degistir = async () => {
     if (kayitli) {
-      await cikar(deprem.earthquake_id);
-      setKayitli(false);
+      cikarmaOnayi(async () => {
+        await cikar(deprem.earthquake_id);
+        setKayitli(false);
+      });
     } else {
       await kaydet(deprem);
       setKayitli(true);
