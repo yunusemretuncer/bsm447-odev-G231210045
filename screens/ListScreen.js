@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { View, Text, TextInput, FlatList, Pressable, ActivityIndicator, StyleSheet } from 'react-native';
-import { son24Saatte } from '../utils/tarih';
+import { View, Text, TextInput, FlatList, ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import DepremSatiri from '../components/DepremSatiri';
+import { son24Saatte } from '../utils/tarih';
 import { normalize } from '../utils/metin';
 
 const API_URL = 'https://api.orhanaydogdu.com.tr/deprem/kandilli/live?limit=100';
@@ -9,24 +9,28 @@ const API_URL = 'https://api.orhanaydogdu.com.tr/deprem/kandilli/live?limit=100'
 export default function ListScreen({ navigation }) {
   const [depremler, setDepremler] = useState([]);
   const [yukleniyor, setYukleniyor] = useState(true);
+  const [hata, setHata] = useState(null);
   const [arama, setArama] = useState('');
 
+  const veriCek = async () => {
+    setYukleniyor(true);
+    setHata(null);
+    try {
+      const res = await fetch(API_URL);
+      if (!res.ok) throw new Error(`Sunucu hatası: ${res.status}`);
+      const json = await res.json();
+      setDepremler(json.result.filter((d) => son24Saatte(d.date_time)));
+    } catch (err) {
+      setHata('Bağlantı yok ya da sunucuya ulaşılamadı.');
+    } finally {
+      setYukleniyor(false);
+    }
+  };
+
   useEffect(() => {
-    const veriCek = async () => {
-      try {
-        const res = await fetch(API_URL);
-        const json = await res.json();
-        setDepremler(json.result.filter((d) => son24Saatte(d.date_time)));
-      } catch (err) {
-        console.log('Hata:', err);
-      } finally {
-        setYukleniyor(false);
-      }
-    };
     veriCek();
   }, []);
 
-  // Asıl veri (depremler) bozulmaz; ekranda gösterilen her render'da süzülür.
   const aranan = normalize(arama);
   const gosterilen = depremler.filter((d) => normalize(d.title).includes(aranan));
 
@@ -34,6 +38,18 @@ export default function ListScreen({ navigation }) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" />
+        <Text style={styles.bilgi}>Yükleniyor…</Text>
+      </View>
+    );
+  }
+
+  if (hata) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.hata}>{hata}</Text>
+        <Pressable style={styles.buton} onPress={veriCek}>
+          <Text style={styles.butonYazi}>Tekrar dene</Text>
+        </Pressable>
       </View>
     );
   }
@@ -64,15 +80,13 @@ export default function ListScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
+  bilgi: { color: 'gray' },
+  hata: { color: '#d32f2f', fontSize: 16, textAlign: 'center' },
+  buton: { backgroundColor: '#1976d2', paddingVertical: 12, paddingHorizontal: 24, borderRadius: 10 },
+  butonYazi: { color: '#fff', fontWeight: 'bold' },
   input: {
     margin: 12, paddingHorizontal: 12, paddingVertical: 10,
     borderWidth: 1, borderColor: '#ccc', borderRadius: 8, backgroundColor: '#fff',
   },
-  row: { flexDirection: 'row', alignItems: 'center', padding: 12, gap: 12, backgroundColor: '#fff' },
-  badge: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  mag: { fontSize: 18, fontWeight: 'bold', color: '#fff' },
-  info: { flex: 1 },
-  title: { fontSize: 15, fontWeight: '600' },
-  date: { fontSize: 12, color: 'gray', marginTop: 2 },
 });
