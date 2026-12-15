@@ -22,8 +22,8 @@ BSM447 Mobil Uygulama Geliştirme dönem ödevi. Kandilli Rasathanesi verisiyle 
 
 ## Bağlantılar
 
-- **APK:** [APK BAĞLANTISI]
-- **Ekran kaydı (≤ 1 dk):** [VİDEO BAĞLANTISI]
+- **APK:** [APK'yı indir](https://github.com/yunusemretuncer/bsm447-odev-G231210045/releases/download/v1.0.0/application-fd516eb7-af6e-43e9-98a7-367ac55979b1.apk)
+- **Ekran kaydı (≤ 1 dk):** [Videoyu izle](docs/ekran-kaydi.mp4)
 
 ## Özellikler
 
